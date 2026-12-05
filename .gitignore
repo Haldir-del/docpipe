@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime data (corpus, sqlite db, embeddings, uploads)
+data/
+.ci/
+
+# Native build artifacts
+docpipe/_native/*.dll
+docpipe/_native/*.so
+docpipe/_native/*.dylib
+cpp/*.o
+
+# OS
+Thumbs.db
+.DS_Store

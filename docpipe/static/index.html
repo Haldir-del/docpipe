@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>docpipe — document ingestion for AI</title>
+<style>
+  :root {
+    --bg: #070b16;
+    --panel: #101829;
+    --panel-2: #15203a;
+    --line: #223154;
+    --text: #e8eeff;
+    --muted: #8b9ac0;
+    --accent: #7c6cff;
+    --accent-2: #22d3ee;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #fb7185;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(1100px 520px at 8% -10%, rgba(124, 108, 255, 0.20), transparent 60%),
+      radial-gradient(900px 480px at 100% 0%, rgba(34, 211, 238, 0.13), transparent 55%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 56px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #070b16; font-weight: 800; font-size: 22px;
+    box-shadow: 0 8px 30px rgba(124, 108, 255, 0.35);
+  }
+  .brand h1 { font-size: 21px; margin: 0; letter-spacing: -0.02em; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12); }
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat {
+    background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0;
+  }
+  .stat-label { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat strong { display: block; font-size: 22px; margin-top: 6px; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat-sub { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.9fr); gap: 16px; align-items: start; }
+  .panel {
+    background: linear-gradient(180deg, rgba(21, 32, 58, 0.75), rgba(16, 24, 41, 0.9));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  }
+  .panel h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: -0.01em; }
+  .panel .hint { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+  .search-box { display: flex; gap: 10px; }
+  .search-box input {
+    flex: 1; min-width: 0; background: #0a1122; border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 14px 16px; font-size: 15px; outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-box input:focus { border-color: rgba(124, 108, 255, 0.8); box-shadow: 0 0 0 4px rgba(124, 108, 255, 0.14); }
+  select {
+    background: #0a1122; color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+    padding: 0 12px; font-size: 13px; outline: none;
+  }
+  button {
+    border: 0; border-radius: 12px; padding: 13px 18px; font-weight: 700; font-size: 13.5px;
+    color: #070b16; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    cursor: pointer; transition: transform 0.12s, filter 0.12s; white-space: nowrap;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.ghost:hover { border-color: rgba(124, 108, 255, 0.6); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip {
+    background: rgba(124, 108, 255, 0.08); border: 1px solid rgba(124, 108, 255, 0.22);
+    color: #c9d2f5; border-radius: 999px; padding: 7px 12px; font-size: 12px; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .chip:hover { background: rgba(124, 108, 255, 0.16); border-color: rgba(124, 108, 255, 0.45); }
+  .results-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 10px; color: var(--muted); font-size: 12.5px; }
+  .hit {
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    background: rgba(10, 17, 34, 0.55); transition: border-color 0.15s, transform 0.15s;
+  }
+  .hit:hover { border-color: rgba(124, 108, 255, 0.5); transform: translateY(-1px); }
+  .hit-top { display: flex; align-items: baseline; gap: 10px; }
+  .rank {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center;
+    background: rgba(124, 108, 255, 0.16); color: #c9c2ff; font-size: 12px; font-weight: 700;
+  }
+  .hit-title { flex: 1; font-weight: 650; font-size: 14.5px; min-width: 0; }
+  .score { color: var(--accent-2); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; }
+  .bar { height: 4px; background: #0a1122; border-radius: 99px; margin: 10px 0 10px 34px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; }
+  .hit-meta { color: var(--muted); font-size: 11.5px; margin: 0 0 8px 34px; word-break: break-all; }
+  .snippet { margin: 0 0 0 34px; color: #c4cee8; font-size: 13px; line-height: 1.55; }
+  mark { background: rgba(34, 211, 238, 0.22); color: #d9fbff; border-radius: 3px; padding: 0 2px; }
+  .empty, .error {
+    border: 1px dashed var(--line); border-radius: 14px; padding: 26px; text-align: center; color: var(--muted); font-size: 13px;
+  }
+  .error { border-color: rgba(251, 113, 133, 0.4); color: #ffc2cb; }
+  .empty code { display: inline-block; margin-top: 8px; background: #0a1122; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; color: #c9d2f5; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; color: var(--muted); font-size: 11.5px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .field input[type="text"] {
+    width: 100%; background: #0a1122; border: 1px solid var(--line); color: var(--text);
+    border-radius: 11px; padding: 11px 13px; font-size: 13px; outline: none;
+  }
+  .field input[type="text"]:focus { border-color: rgba(124, 108, 255, 0.7); }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; margin: 4px 0 14px; }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; margin: 16px 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  input[type="file"] { width: 100%; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  input[type="file"]::file-selector-button {
+    background: #0a1122; color: var(--text); border: 1px solid var(--line); border-radius: 9px;
+    padding: 8px 11px; margin-right: 10px; cursor: pointer;
+  }
+  .job { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; padding: 13px; background: #0a1122; }
+  .job.hidden { display: none; }
+  .job-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 9px; }
+  .job-head strong { color: var(--text); font-weight: 600; }
+  .job-bar { height: 6px; background: #101829; border-radius: 99px; overflow: hidden; }
+  .job-bar span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.4s; }
+  .job-bar.running span { width: 38%; animation: slide 1.2s ease-in-out infinite; }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+  .job-detail { color: var(--muted); font-size: 11.5px; margin-top: 9px; line-height: 1.5; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 11.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:last-child { grid-column: span 2; }
+  }
+  @media (max-width: 560px) {
+    .search-box { flex-wrap: wrap; }
+    .search-box input { flex-basis: 100%; }
+    .search-box button { flex: 1; }
+    .stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">d</div>
+      <div>
+        <h1>docpipe</h1>
+        <p>Document ingestion for AI — extract, chunk, embed, search.</p>
+      </div>
+    </div>
+    <div class="status"><span class="dot"></span><span id="health">connecting…</span></div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><span class="stat-label">Documents</span><strong id="stat-docs">—</strong><span class="stat-sub">indexed</span></div>
+    <div class="stat"><span class="stat-label">Chunks</span><strong id="stat-chunks">—</strong><span class="stat-sub" id="stat-avg">—</span></div>
+    <div class="stat"><span class="stat-label">Embedding</span><strong id="stat-dim">—</strong><span class="stat-sub" id="stat-embedder">—</span></div>
+    <div class="stat"><span class="stat-label">Chunker</span><strong id="stat-chunker">—</strong><span class="stat-sub">Python / C++</span></div>
+    <div class="stat"><span class="stat-label">Index size</span><strong id="stat-size">—</strong><span class="stat-sub">SQLite + vectors</span></div>
+  </section>
+
+  <main class="grid">
+    <section class="panel">
+      <h2>Search your corpus</h2>
+      <p class="hint">Hybrid retrieval: dense vectors + lexical scoring, exact cosine search.</p>
+      <form class="search-box" id="search-form">
+        <input id="search-input" type="text" autocomplete="off" placeholder="Ask your documents anything…" />
+        <select id="search-k" aria-label="Number of results">
+          <option value="3">3</option>
+          <option value="5" selected>5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+        </select>
+        <button type="submit" id="search-btn">Search</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <div class="results-head">
+        <span id="results-meta">Ready.</span>
+        <span id="results-mode"></span>
+      </div>
+      <div id="results">
+        <div class="empty">
+          No documents indexed yet.<br />
+          Generate the demo corpus and ingest it:
+          <br /><code>docpipe generate --docs 200</code> <code>docpipe ingest data/corpus</code>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>Add documents</h2>
+      <p class="hint">PDF, TXT, Markdown, HTML, DOCX, CSV and audio (with faster-whisper).</p>
+      <div class="field">
+        <label for="ingest-path">Path on the server</label>
+        <input id="ingest-path" type="text" placeholder="data/corpus" />
+      </div>
+      <label class="check"><input type="checkbox" id="ingest-force" /> Force re-index</label>
+      <button id="ingest-btn" style="width:100%">Ingest path</button>
+
+      <div class="divider">or upload files</div>
+      <input type="file" id="file-input" multiple />
+      <button class="ghost" id="upload-btn" style="width:100%">Upload and ingest</button>
+
+      <div class="job hidden" id="job">
+        <div class="job-head"><strong id="job-status">Working…</strong><span id="job-count"></span></div>
+        <div class="job-bar" id="job-bar"><span id="job-bar-fill"></span></div>
+        <div class="job-detail" id="job-detail"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span>Python + C++ core · SQLite + numpy · fastembed (ONNX) · FastAPI</span>
+    <span>Idempotent ingestion · SimHash dedup · structure-aware chunking</span>
+  </footer>
+</div>
+
+<script>
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const sampleQueries = [
+    "confidentiality clause and penalty for disclosure",
+    "chest pain with electrocardiogram changes",
+    "OAuth token refresh and scope permissions",
+    "invoice with VAT and due date",
+    "duplicate charge and refund request",
+    "remote work policy and VPN"
+  ];
+
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+
+  const fmtBytes = (bytes) => {
+    if (!bytes) return "0 B";
+    if (bytes < 1e6) return (bytes / 1e3).toFixed(1) + " KB";
+    return (bytes / 1e6).toFixed(1) + " MB";
+  };
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, {
+      headers: { "Content-Type": "application/json" },
+      ...options
+    });
+    if (!response.ok) {
+      let detail = response.statusText;
+      try { detail = (await response.json()).detail || detail; } catch (_) {}
+      throw new Error(detail);
+    }
+    return response.json();
+  }
+
+  function renderChips() {
+    $("#chips").innerHTML = sampleQueries
+      .map((query) => `<span class="chip" data-query="${escapeHtml(query)}">${escapeHtml(query)}</span>`)
+      .join("");
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => runSearch(chip.dataset.query));
+    });
+  }
+
+  function highlight(text, query) {
+    let safe = escapeHtml(text);
+    const words = [...new Set((query.toLowerCase().match(/[a-z0-9]{3,}/g) || []))];
+    for (const word of words) {
+      const pattern = new RegExp(`(${word})`, "gi");
+      safe = safe.replace(pattern, "<mark>$1</mark>");
+    }
+    return safe;
+  }
+
+  function renderHits(data) {
+    const results = $("#results");
+    if (!data.hits.length) {
+      results.innerHTML = `<div class="empty">No matches for “${escapeHtml(data.query)}”. Try a broader query.</div>`;
+      return;
+    }
+    results.innerHTML = data.hits.map((hit, index) => {
+      const score = Number(hit.score) || 0;
+      const width = Math.max(4, Math.min(100, score * 100));
+      const snippet = hit.text.length > 520 ? hit.text.slice(0, 520) + "…" : hit.text;
+      return `
+        <article class="hit">
+          <div class="hit-top">
+            <span class="rank">${index + 1}</span>
+            <div class="hit-title">${escapeHtml(hit.title)}</div>
+            <span class="score">${score.toFixed(3)}</span>
+          </div>
+          <div class="bar"><span style="width:${width}%"></span></div>
+          <div class="hit-meta">${escapeHtml(hit.source)} · vector ${Number(hit.vector_score).toFixed(3)} · lexical ${Number(hit.lexical_score).toFixed(3)}</div>
+          <p class="snippet">${highlight(snippet, data.query)}</p>
+        </article>`;
+    }).join("");
+  }
+
+  async function runSearch(query) {
+    const value = String(query || "").trim();
+    if (!value) return;
+    $("#search-input").value = value;
+    $("#results-meta").textContent = "Searching…";
+    $("#search-btn").disabled = true;
+    try {
+      const data = await api("/api/search", {
+        method: "POST",
+        body: JSON.stringify({ query: value, k: Number($("#search-k").value) })
+      });
+      $("#results-meta").textContent = `${data.hits.length} results in ${data.took_ms} ms`;
+      renderHits(data);
+    } catch (error) {
+      $("#results-meta").textContent = "Search failed.";
+      $("#results").innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
+    } finally {
+      $("#search-btn").disabled = false;
+    }
+  }
+
+  async function loadStats() {
+    try {
+      const stats = await api("/api/stats");
+      $("#stat-docs").textContent = Number(stats.documents).toLocaleString();
+      $("#stat-chunks").textContent = Number(stats.chunks).toLocaleString();
+      $("#stat-avg").textContent = `avg ${stats.avg_chunk_chars} chars`;
+      $("#stat-dim").textContent = stats.embedding_dim;
+      $("#stat-embedder").textContent = String(stats.embedder).replace("fastembed:", "");
+      $("#stat-chunker").textContent = stats.chunker;
+      $("#stat-size").textContent = fmtBytes(stats.db_bytes);
+      $("#results-mode").textContent = stats.documents ? "hybrid · exact cosine" : "";
+    } catch (error) {
+      $("#health").textContent = "API offline";
+    }
+  }
+
+  async function loadHealth() {
+    try {
+      const health = await api("/api/health");
+      $("#health").textContent = `${health.embedder} · ${health.embedding_dim}d · ${health.chunker} chunker`;
+    } catch (_) {
+      $("#health").textContent = "API offline";
+    }
+  }
+
+  function showJob(status, detail, running) {
+    const job = $("#job");
+    job.classList.remove("hidden");
+    $("#job-status").textContent = status;
+    $("#job-detail").textContent = detail || "";
+    $("#job-bar").classList.toggle("running", Boolean(running));
+    if (!running) $("#job-bar-fill").style.width = "100%";
+  }
+
+  async function pollJob(jobId) {
+    const started = Date.now();
+    while (true) {
+      let job;
+      try {
+        job = await api(`/api/jobs/${jobId}`);
+      } catch (error) {
+        showJob("Job lost", error.message, false);
+        return;
+      }
+      const progress = job.progress || job.stats || {};
+      const counts = `${Number(progress.documents || 0).toLocaleString()} docs · ${Number(progress.chunks || 0).toLocaleString()} chunks`;
+      $("#job-count").textContent = counts;
+      if (job.status === "done") {
+        const stats = job.stats || {};
+        const detail = [
+          `${stats.documents || 0} indexed`,
+          `${stats.duplicates || 0} near-duplicates`,
+          `${stats.failed || 0} failed`,
+          `${stats.docs_per_sec || 0} docs/s`,
+          `${job.elapsed_seconds}s`
+        ].join(" · ");
+        showJob("Ingestion complete", detail, false);
+        loadStats();
+        return;
+      }
+      if (job.status === "error") {
+        showJob("Ingestion failed", job.error || "Unknown error", false);
+        return;
+      }
+      showJob(job.status === "queued" ? "Queued…" : "Ingesting…", counts, true);
+      if (Date.now() - started > 1000 * 60 * 60) {
+        showJob("Still running", "Check the server logs.", true);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+  }
+
+  async function startIngest() {
+    const path = $("#ingest-path").value.trim();
+    if (!path) {
+      showJob("Path required", "Enter a server-side path, for example data/corpus.", false);
+      return;
+    }
+    $("#ingest-btn").disabled = true;
+    showJob("Starting…", path, true);
+    try {
+      const response = await api("/api/ingest", {
+        method: "POST",
+        body: JSON.stringify({ path, force: $("#ingest-force").checked })
+      });
+      await pollJob(response.job_id);
+    } catch (error) {
+      showJob("Could not start", error.message, false);
+    } finally {
+      $("#ingest-btn").disabled = false;
+    }
+  }
+
+  async function uploadFiles() {
+    const input = $("#file-input");
+    if (!input.files.length) {
+      showJob("No files selected", "Choose one or more files first.", false);
+      return;
+    }
+    const form = new FormData();
+    for (const file of input.files) form.append("files", file);
+    $("#upload-btn").disabled = true;
+    showJob("Uploading…", `${input.files.length} file(s)`, true);
+    try {
+      const response = await fetch("/api/upload", { method: "POST", body: form });
+      if (!response.ok) throw new Error(await response.text());
+      const payload = await response.json();
+      await pollJob(payload.job_id);
+      input.value = "";
+    } catch (error) {
+      showJob("Upload failed", String(error.message || error), false);
+    } finally {
+      $("#upload-btn").disabled = false;
+    }
+  }
+
+  $("#search-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    runSearch($("#search-input").value);
+  });
+  $("#ingest-btn").addEventListener("click", startIngest);
+  $("#upload-btn").addEventListener("click", uploadFiles);
+
+  renderChips();
+  loadHealth();
+  loadStats();
+  $("#search-input").focus();
+</script>
+</body>
+</html>

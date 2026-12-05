@@ -1,0 +1,101 @@
+name: docker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "docker/**"
+      - "docker-compose.yml"
+      - "pyproject.toml"
+      - "docpipe/**"
+      - "cpp/**"
+      - ".github/workflows/docker.yml"
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --tag docpipe:ci .
+
+      - name: Start container
+        run: |
+          docker run --detach --name docpipe \
+            --publish 8000:8000 \
+            --env DOCPIPE_DEMO_DOCS=25 \
+            --env DOCPIPE_WORKERS=2 \
+            docpipe:ci
+
+      - name: Wait for the API
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent --show-error \
+              http://127.0.0.1:8000/api/health > health.json; then
+              echo "API ready after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "API did not become ready in time"
+          docker logs docpipe
+          exit 1
+
+      - name: Verify health and native chunker
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+
+          health = json.load(open("health.json", encoding="utf-8"))
+          assert health["ok"] is True, health
+          assert health["chunker"] == "native", health
+          print("health:", health)
+          PY
+
+      - name: Verify first-run ingestion
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8000/api/stats > stats.json
+          python - <<'PY'
+          import json
+
+          stats = json.load(open("stats.json", encoding="utf-8"))
+          assert stats["documents"] >= 20, stats
+          assert stats["chunks"] > 0, stats
+          print("documents:", stats["documents"], "chunks:", stats["chunks"])
+          PY
+
+      - name: Verify search and UI
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            --request POST \
+            --header 'Content-Type: application/json' \
+            --data '{"query":"confidentiality clause and penalty for disclosure","k":3}' \
+            http://127.0.0.1:8000/api/search > search.json
+          python - <<'PY'
+          import json
+
+          data = json.load(open("search.json", encoding="utf-8"))
+          assert data["hits"], data
+          top = data["hits"][0]
+          print("top hit:", top["title"], round(top["score"], 4))
+          PY
+          curl --fail --silent --show-error http://127.0.0.1:8000/ \
+            | grep --quiet '<title>docpipe'
+
+      - name: Container logs
+        if: failure()
+        run: docker logs docpipe || true
+
+      - name: Stop container
+        if: always()
+        run: docker rm --force docpipe || true

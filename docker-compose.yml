@@ -1,0 +1,35 @@
+services:
+  docpipe:
+    build:
+      context: .
+    image: docpipe:latest
+    ports:
+      - "8000:8000"
+    environment:
+      DOCPIPE_DATA_DIR: /data
+      DOCPIPE_EMBEDDER: auto
+      DOCPIPE_DEMO_DOCS: "500"
+      DOCPIPE_WORKERS: "4"
+      DOCPIPE_BATCH_SIZE: "64"
+      # Optional: override the default static multilingual model.
+      # DOCPIPE_EMBED_MODEL: minishlab/potion-multilingual-128M
+      # Optional: cap ONNX threads in constrained containers.
+      # DOCPIPE_ONNX_THREADS: "4"
+    volumes:
+      - docpipe-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  docpipe-data:

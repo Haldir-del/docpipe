@@ -1,0 +1,28 @@
+.git
+.gitignore
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.venv
+venv
+__pycache__
+*.py[cod]
+*.egg-info
+build
+dist
+
+# Runtime state and large generated artifacts
+data
+.smoke
+bench/results.json
+bench/results.md
+
+# Native build outputs are rebuilt inside the image
+docpipe/_native/*.dll
+docpipe/_native/*.so
+docpipe/_native/*.dylib
+cpp/*.o
+
+# OS
+Thumbs.db
+.DS_Store

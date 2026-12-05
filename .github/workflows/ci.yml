@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,upload,docs]"
+
+      - name: Build native chunker
+        run: python -m docpipe build-native
+
+      - name: Run tests
+        run: pytest -q
+
+      - name: Smoke test the pipeline
+        run: |
+          python -m docpipe generate --docs 20 --out .ci/corpus --data-dir .ci
+          python -m docpipe ingest .ci/corpus --data-dir .ci --embedder tfidf --workers 2 --no-progress
+          python -m docpipe search "confidentiality clause and penalty" --data-dir .ci --embedder tfidf -k 3

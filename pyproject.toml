@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docpipe"
+version = "0.1.0"
+description = "High-throughput document ingestion pipeline for AI: extract, clean, chunk, embed and index at scale."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "docpipe" }]
+keywords = ["rag", "ingestion", "embeddings", "vector-search", "pdf", "chunking"]
+dependencies = [
+  "numpy>=1.26",
+  "pymupdf>=1.24",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+local-embeddings = ["fastembed>=0.3"]
+openai = []
+docs = ["python-docx>=1.1", "beautifulsoup4>=4.12"]
+audio = ["faster-whisper>=1.0"]
+upload = ["python-multipart>=0.0.9"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+docpipe = "docpipe.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["docpipe*"]
+
+[tool.setuptools.package-data]
+docpipe = ["static/*", "_native/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

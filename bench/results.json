@@ -1,0 +1,218 @@
+{
+  "generated_at": "2026-12-05T22:48:17+00:00",
+  "settings": {
+    "embedder": "fastembed:minishlab/potion-multilingual-128M",
+    "embedding_dim": 256,
+    "chunker": "native",
+    "chunk_size": 600,
+    "chunk_overlap": 80,
+    "workers": 4,
+    "batch_size": 64,
+    "hybrid_weight": 0.35
+  },
+  "corpus": {
+    "seed": 42,
+    "documents": 2100,
+    "unique_documents": 2000,
+    "duplicates": 100,
+    "formats": [
+      "html",
+      "pdf",
+      "txt"
+    ],
+    "bytes": 6791379
+  },
+  "ingest": {
+    "files_seen": 2100,
+    "documents": 2000,
+    "skipped": 0,
+    "duplicates": 100,
+    "failed": 0,
+    "chunks": 11634,
+    "mb": 6.48,
+    "docs_per_sec": 26.93,
+    "chunks_per_sec": 156.65,
+    "mb_per_sec": 0.087,
+    "extract_seconds": 48.147,
+    "chunk_seconds": 0.317,
+    "embed_seconds": 8.223,
+    "store_seconds": 4.26,
+    "total_seconds": 74.267,
+    "errors": []
+  },
+  "retrieval": {
+    "k": 5,
+    "queries": 15,
+    "precision_at_k": 0.987,
+    "hit_rate": 1.0,
+    "precision_at_1": 1.0,
+    "mrr": 1.0,
+    "per_query": [
+      {
+        "query": "confidentiality clause and penalty for disclosure",
+        "topic": "nda",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\legal\\legal__nda__1680.txt",
+        "top_score": 0.5434
+      },
+      {
+        "query": "due diligence requirements to close the merger",
+        "topic": "merger",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\legal\\legal__merger__1328.txt",
+        "top_score": 0.5314
+      },
+      {
+        "query": "chest pain with electrocardiogram changes",
+        "topic": "cardio",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\medical\\medical__cardio__0641.html",
+        "top_score": 0.4107
+      },
+      {
+        "query": "chemotherapy treatment and metastasis follow-up",
+        "topic": "onco",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\medical\\medical__onco__1809.txt",
+        "top_score": 0.4935
+      },
+      {
+        "query": "OAuth token refresh and scope permissions",
+        "topic": "auth",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\technical\\technical__auth__0522.txt",
+        "top_score": 0.4981
+      },
+      {
+        "query": "schema migration without a maintenance window",
+        "topic": "migration",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\technical\\technical__migration__1170.txt",
+        "top_score": 0.5135
+      },
+      {
+        "query": "SLO, traces and Prometheus alerts",
+        "topic": "observability",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\technical\\technical__observability__1034.txt",
+        "top_score": 0.465
+      },
+      {
+        "query": "invoice with VAT, taxable base and due date",
+        "topic": "invoice",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\finance\\finance__invoice__0131.txt",
+        "top_score": 0.6372
+      },
+      {
+        "query": "payroll with withholding and social security contributions",
+        "topic": "payroll",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\finance\\finance__payroll__1387.txt",
+        "top_score": 0.4792
+      },
+      {
+        "query": "duplicate charge on the payment gateway and refund request",
+        "topic": "billing",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\support\\support__billing__0877.pdf",
+        "top_score": 0.6029
+      },
+      {
+        "query": "data export limit in CSV",
+        "topic": "export",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\support\\support__export__0117.pdf",
+        "top_score": 0.5739
+      },
+      {
+        "query": "remote work policy, equipment and VPN",
+        "topic": "remote",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\hr\\hr__remote__1444.txt",
+        "top_score": 0.5615
+      },
+      {
+        "query": "vacation request and team coverage",
+        "topic": "vacation",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\hr\\hr__vacation__0044.txt",
+        "top_score": 0.4336
+      },
+      {
+        "query": "deposit, lease term and furniture",
+        "topic": "apartment",
+        "precision_at_k": 0.8,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\real_estate\\real_estate__apartment__1206.html",
+        "top_score": 0.584
+      },
+      {
+        "query": "Series A funding round and valuation",
+        "topic": "funding",
+        "precision_at_k": 1.0,
+        "hit_rate": 1.0,
+        "precision_at_1": 1.0,
+        "mrr": 1.0,
+        "top_source": "data\\corpus\\news\\news__funding__1623.html",
+        "top_score": 0.5225
+      }
+    ]
+  },
+  "chunker": {
+    "input_mb": 7.65,
+    "iterations": 3,
+    "chunk_size": 600,
+    "overlap": 80,
+    "python_seconds": 0.7217,
+    "python_mb_s": 10.59,
+    "python_chunks": 15680,
+    "native_available": true,
+    "native_seconds": 0.0784,
+    "native_mb_s": 97.51,
+    "native_chunks": 15680,
+    "speedup": 9.2,
+    "parity": true
+  }
+}
