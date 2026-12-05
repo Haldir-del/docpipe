@@ -26,6 +26,31 @@ PDF / HTML / DOCX / TXT / audio
 
 ---
 
+## See it running
+
+**Local (fastest):**
+
+```bash
+python -m docpipe serve
+# open http://127.0.0.1:8000
+```
+
+If the index is empty, build it first with the quickstart below.
+
+**In the browser (GitHub Codespaces):**
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Haldir-del/docpipe)
+
+The devcontainer installs dependencies, compiles the C++ chunker and indexes a 50-document corpus automatically. Then run:
+
+```bash
+python -m docpipe serve --host 0.0.0.0 --port 8000
+```
+
+Open the forwarded port 8000. To share the demo with a client, set that port to **Public** in the Codespaces Ports panel while the Codespace is running.
+
+---
+
 ## Why this exists
 
 AI products do not fail because the model is bad. They fail because the data is a mess: scanned PDFs, duplicated files, broken encodings, 400-page manuals with no structure, and a vector index that silently contains the same document twelve times.
