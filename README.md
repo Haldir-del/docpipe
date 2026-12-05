@@ -1,3 +1,6 @@
+[![CI](https://github.com/Haldir-del/docpipe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Haldir-del/docpipe/actions/workflows/ci.yml)
+[![Docker](https://github.com/Haldir-del/docpipe/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/Haldir-del/docpipe/actions/workflows/docker.yml)
+
 # docpipe
 
 **High-throughput document ingestion for AI.**
