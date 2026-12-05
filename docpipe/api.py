@@ -103,6 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return "<h1>docpipe</h1><p>UI assets not found.</p>"
 
     @app.get("/api/health")
+    @app.get("/health", include_in_schema=False)
     def health() -> dict[str, Any]:
         return {
             "ok": True,

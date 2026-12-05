@@ -27,6 +27,11 @@ def test_health_and_empty_search(tmp_path) -> None:
     assert health.status_code == 200
     assert health.json()["ok"] is True
 
+    # Common probe path used by container platforms and load balancers.
+    alias = client.get("/health")
+    assert alias.status_code == 200
+    assert alias.json()["ok"] is True
+
     response = client.post("/api/search", json={"query": "anything", "k": 3})
     assert response.status_code == 200
     assert response.json()["hits"] == []

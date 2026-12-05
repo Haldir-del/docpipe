@@ -314,6 +314,7 @@ python -m docpipe serve --host 0.0.0.0 --port 8000
 | --- | --- | --- |
 | `GET` | `/` | Demo UI |
 | `GET` | `/api/health` | Embedder, dimension and chunker backend |
+| `GET` | `/health` | Probe alias (same payload, hidden from the schema) |
 | `GET` | `/api/stats` | Documents, chunks, index size |
 | `POST` | `/api/search` | `{"query": "...", "k": 5}` |
 | `POST` | `/api/ingest` | `{"path": "data/corpus", "force": false}` |
