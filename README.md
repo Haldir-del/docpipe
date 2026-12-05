@@ -343,7 +343,7 @@ docker-compose.yml
 pytest -q
 ```
 
-CI runs the same suite on Python 3.10–3.12 with the C++ core compiled, then ingests a small corpus end to end.
+CI runs the same suite on Python 3.10–3.12 with the C++ core compiled, then ingests a small corpus end to end. A separate workflow builds the Docker image, starts the container, and verifies the native chunker, first-run ingestion and search over HTTP.
 
 The suite covers:
 
