@@ -26,15 +26,23 @@ inline bool is_continuation(unsigned char c) {
 
 }  // namespace
 
+// The library is compiled with -fvisibility=hidden. On Windows MinGW exports
+// symbols automatically, but ELF/Mach-O do not: mark the C ABI explicitly.
+#if defined(_WIN32)
+#define DP_EXPORT __declspec(dllexport)
+#else
+#define DP_EXPORT __attribute__((visibility("default")))
+#endif
+
 extern "C" {
 
-const char* dp_version() {
+DP_EXPORT const char* dp_version() {
     return "0.1.0";
 }
 
 // Collapse ASCII whitespace runs to a single space and trim both ends.
 // Returns a malloc'd NUL-terminated UTF-8 string (free with dp_free).
-char* dp_normalize(const char* input) {
+DP_EXPORT char* dp_normalize(const char* input) {
     if (input == nullptr) {
         char* empty = static_cast<char*>(std::malloc(1));
         if (empty != nullptr) empty[0] = '\0';
@@ -64,14 +72,14 @@ char* dp_normalize(const char* input) {
     return result;
 }
 
-void dp_free(void* pointer) {
+DP_EXPORT void dp_free(void* pointer) {
     std::free(pointer);
 }
 
 // Write byte offsets of chunks into out_starts/out_ends.
 // Returns the number of chunks, or -1 if capacity is too small.
-int dp_chunk(const char* text, int max_chars, int overlap, int* out_starts,
-             int* out_ends, int capacity) {
+DP_EXPORT int dp_chunk(const char* text, int max_chars, int overlap, int* out_starts,
+                       int* out_ends, int capacity) {
     if (text == nullptr || max_chars <= 0 || out_starts == nullptr ||
         out_ends == nullptr || capacity <= 0) {
         return 0;
