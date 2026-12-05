@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import threading
 import time
 import uuid
@@ -7,12 +8,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from .config import Settings
 from .pipeline import Ingestor
+
+logger = logging.getLogger("uvicorn.error")
 
 
 class SearchRequest(BaseModel):
@@ -42,6 +45,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="docpipe", version="0.1.0", lifespan=lifespan)
     static_index = Path(__file__).resolve().parent / "static" / "index.html"
+
+    @app.middleware("http")
+    async def log_unmatched(request: Request, call_next):
+        """Log unknown routes with their User-Agent.
+
+        Local AI tools and browser extensions often probe ports for
+        OpenAI-compatible endpoints. Logging the caller makes those probes
+        diagnosable instead of mysterious 404s.
+        """
+        response = await call_next(request)
+        if response.status_code == 404:
+            logger.warning(
+                "404 %s %s ua=%r referer=%r",
+                request.method,
+                request.url.path,
+                request.headers.get("user-agent"),
+                request.headers.get("referer"),
+            )
+        return response
 
     def _snapshot(job_id: str) -> dict[str, Any]:
         with jobs_lock:

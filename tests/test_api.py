@@ -51,3 +51,11 @@ def test_search_validation(tmp_path) -> None:
     client = _client(tmp_path)
     assert client.post("/api/search", json={"query": "", "k": 3}).status_code == 422
     assert client.post("/api/search", json={"query": "x", "k": 999}).status_code == 422
+
+
+def test_unknown_route_is_404(tmp_path) -> None:
+    # Local AI tools probe OpenAI-compatible paths such as /v1/models.
+    # docpipe is not an LLM API, so it must answer 404 without breaking.
+    client = _client(tmp_path)
+    response = client.get("/v1/models")
+    assert response.status_code == 404
